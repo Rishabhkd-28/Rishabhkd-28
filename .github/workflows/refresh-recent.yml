@@ -1,0 +1,48 @@
+name: refresh-recent
+
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rebuild the recently pushed list
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request
+          from datetime import datetime
+
+          USER = "Rishabhkd-28"
+          req = urllib.request.Request(
+              f"https://api.github.com/users/{USER}/repos?sort=pushed&per_page=100",
+              headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                       "Accept": "application/vnd.github+json"})
+          repos = json.load(urllib.request.urlopen(req))
+          repos = [r for r in repos if r["name"].lower() != USER.lower() and not r["fork"] and not r["private"]]
+          repos.sort(key=lambda r: r["pushed_at"], reverse=True)
+          lines = []
+          for r in repos[:4]:
+              when = datetime.strptime(r["pushed_at"], "%Y-%m-%dT%H:%M:%SZ").strftime("%d %b %Y")
+              lines.append(f"- [{r['name']}]({r['html_url']}), {when}")
+          block = "<!-- recent:start -->\n" + "\n".join(lines) + "\n<!-- recent:end -->"
+          text = open("README.md", encoding="utf-8").read()
+          new = re.sub(r"<!-- recent:start -->.*?<!-- recent:end -->", lambda m: block, text, flags=re.S)
+          open("README.md", "w", encoding="utf-8").write(new)
+          PY
+
+      - name: Commit if the list changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git diff --cached --quiet || (git commit -m "Refresh recently pushed list" && git push)
