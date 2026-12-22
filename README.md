@@ -29,10 +29,10 @@ A cohort analysis of an 18,000-lead calling funnel. Raw conversion rates reward 
 ## Recently pushed
 
 <!-- recent:start -->
+- [hari-katha](https://github.com/Rishabhkd-28/hari-katha), 22 Dec 2026
+- [hari-katha-site](https://github.com/Rishabhkd-28/hari-katha-site), 22 Dec 2026
 - [nexus-ops-coordinator](https://github.com/Rishabhkd-28/nexus-ops-coordinator), 23 Nov 2026
 - [vahan_case_study](https://github.com/Rishabhkd-28/vahan_case_study), 23 Nov 2026
-- [nexus-ai](https://github.com/Rishabhkd-28/nexus-ai), 23 Nov 2026
-- [finsight-finance-analyzer](https://github.com/Rishabhkd-28/finsight-finance-analyzer), 08 Oct 2026
 <!-- recent:end -->
 
 This list rebuilds itself once a day with a small GitHub Action in this repo.
